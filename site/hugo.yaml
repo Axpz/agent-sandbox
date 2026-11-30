@@ -159,13 +159,21 @@ module:
     target: assets/additional/go-client
     files: ["README.md"]
   - disableWatch: true
+    source: ../clients/typescript/agentic-sandbox-client
+    target: assets/additional/typescript-agentic-sandbox-client
+    files: ["README.md"]
+  - disableWatch: true
     source: ../clients/integrations/nemo-gym
     target: assets/additional/integrations-nemo-gym
     files: ["README.md"]
   - disableWatch: true
+    source: ../packages/sandboxd
+    target: assets/additional/sandboxd
+    files: ["USER_GUIDE.md"]
+  - disableWatch: true
     source: ../docs
     target: assets/additional/docs
-    files: ["testing.md", "api.md", "api-migration-guide.md", "python_sdk_reference.md", "go_sdk_reference.md"]
+    files: ["testing.md", "api.md", "api-migration-guide.md", "python_sdk_reference.md", "go_sdk_reference.md", "metrics.md"]
 
   imports:
     - path: github.com/google/docsy

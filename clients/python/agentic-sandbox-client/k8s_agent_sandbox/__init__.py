@@ -12,7 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Public clients, configuration models, and errors for Agent Sandbox."""
+
 from .sandbox_client import SandboxClient
+from .models import SandboxdInClusterConnectionConfig, SandboxdRouterTunnelConnectionConfig
 from .metrics_utils import get_metrics, print_metrics
 from .exceptions import (
     SandboxError,
@@ -20,9 +23,12 @@ from .exceptions import (
     SandboxTemplateNotFoundError,
     SandboxWarmPoolNotFoundError,
     SandboxNotReadyError,
+    SandboxNoServiceError,
+    SandboxServiceUnavailableError,
     SandboxClaimFailedError,
     SandboxPortForwardError,
     SandboxRequestError,
+    SandboxResponseTooLargeError,
 )
 
 
@@ -31,7 +37,7 @@ try:
 except ImportError:
     class AsyncSandboxClient:  # type: ignore[no-redef]
         """Placeholder that raises ImportError when async extras are missing."""
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             raise ImportError(
                 "AsyncSandboxClient requires the 'async' extras. "
                 "Install with: pip install k8s-agent-sandbox[async]"

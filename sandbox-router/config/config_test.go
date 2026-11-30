@@ -73,6 +73,25 @@ func TestApplyEnvDefaults(t *testing.T) {
 			want: func(c *Config) bool { return c.ClusterDomain == "cluster.local" },
 		},
 		{
+			name: "tls min version from env",
+			env:  map[string]string{EnvTLSMinVersion: "VersionTLS13"},
+			want: func(c *Config) bool { return c.TLSMinVersion == "VersionTLS13" },
+		},
+		{
+			name: "tls cipher suites from env",
+			env:  map[string]string{EnvTLSCipherSuites: "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"},
+			want: func(c *Config) bool {
+				return len(c.TLSCipherSuites) == 2 &&
+					c.TLSCipherSuites[0] == "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256" &&
+					c.TLSCipherSuites[1] == "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+			},
+		},
+		{
+			name: "empty tls min version keeps default",
+			env:  map[string]string{EnvTLSMinVersion: ""},
+			want: func(c *Config) bool { return c.TLSMinVersion == "" },
+		},
+		{
 			name: "no env keeps defaults",
 			env:  map[string]string{},
 			want: func(c *Config) bool {
@@ -272,6 +291,49 @@ func TestValidate(t *testing.T) {
 			wantErr: "tls-client-ca-file",
 		},
 		{
+			name: "invalid tls min version",
+			mut: func(c *Config) {
+				c.HTTPSAddr = ":8443"
+				c.TLSCertFile = "/c"
+				c.TLSKeyFile = "/k"
+				c.TLSMinVersion = "TLS1.2"
+			},
+			wantErr: "invalid --tls-min-version",
+		},
+		{
+			name: "valid tls min version",
+			mut: func(c *Config) {
+				c.HTTPSAddr = ":8443"
+				c.TLSCertFile = "/c"
+				c.TLSKeyFile = "/k"
+				c.TLSMinVersion = "VersionTLS12"
+			},
+			wantErr: "",
+		},
+		{
+			name: "tls min version ignored without https",
+			mut: func(c *Config) {
+				c.TLSMinVersion = "VersionTLS12"
+			},
+			wantErr: "",
+		},
+		{
+			name: "metrics-secure-serving without cert",
+			mut: func(c *Config) {
+				c.MetricsSecureServing = true
+			},
+			wantErr: "tls-cert-file and --tls-key-file are required when --metrics-secure-serving",
+		},
+		{
+			name: "valid metrics-secure-serving with cert",
+			mut: func(c *Config) {
+				c.MetricsSecureServing = true
+				c.TLSCertFile = "/c"
+				c.TLSKeyFile = "/k"
+			},
+			wantErr: "",
+		},
+		{
 			name:    "negative proxy timeout",
 			mut:     func(c *Config) { c.ProxyTimeout = -1 * time.Second },
 			wantErr: "proxy-timeout",
@@ -447,6 +509,16 @@ func TestValidate(t *testing.T) {
 			wantErr: "path-routing-prefix must not contain whitespace or control characters",
 		},
 		{
+			name:    "preserve prefix without a path routing prefix rejected",
+			mut:     func(c *Config) { c.PathRoutingPrefix = ""; c.PathRoutingPreservePrefix = true },
+			wantErr: "path-routing-preserve-prefix requires --path-routing-prefix",
+		},
+		{
+			name:    "preserve prefix with a path routing prefix accepted",
+			mut:     func(c *Config) { c.PathRoutingPrefix = "/router"; c.PathRoutingPreservePrefix = true },
+			wantErr: "",
+		},
+		{
 			name:    "path routing prefix with a trailing newline rejected",
 			mut:     func(c *Config) { c.PathRoutingPrefix = "/router\n" },
 			wantErr: "path-routing-prefix must not contain whitespace or control characters",
@@ -571,6 +643,27 @@ func TestValidate(t *testing.T) {
 				c.AuthzTrustForwardedProto = true
 			},
 			wantErr: "authz-trust-forwarded-proto has no effect without --authz-cookie-name",
+		},
+		{
+			name: "malformed grpc-web allowed origin",
+			mut: func(c *Config) {
+				c.GRPCWebAllowedOrigins = []string{"not-a-valid-origin"}
+			},
+			wantErr: "grpc-web-allowed-origins",
+		},
+		{
+			name: "grpc-web allowed origin with a path is rejected",
+			mut: func(c *Config) {
+				c.GRPCWebAllowedOrigins = []string{"https://example.com/some/path"}
+			},
+			wantErr: "grpc-web-allowed-origins",
+		},
+		{
+			name: "valid grpc-web allowed origins",
+			mut: func(c *Config) {
+				c.GRPCWebAllowedOrigins = []string{"https://app.example.com", "https://app.example.com:8443"}
+			},
+			wantErr: "",
 		},
 		{
 			name: "valid browser-session configuration behind a TLS-terminating proxy",
