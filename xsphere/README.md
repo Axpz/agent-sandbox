@@ -4,6 +4,10 @@
 [`release.json`](release.json)。Helm 要求三段版本号，因此 chart 为 `1103.1.0`，
 `appVersion` 与 Git tag 均为 `1103.1`。
 
+本分支的 Controller、CRD、Router 和上游 SDK 已对齐 Kubernetes SIGs 稳定版
+`v1.0.12`。从 `1103.1` 升级已有集群前，请先核对四个 CRD 的存储版本，
+再按 [K3s 升级顺序](docs/k3s.md#upgrading-from-v05x) 更新组件。
+
 | 内容 | 维护入口 |
 | --- | --- |
 | sandbox-api：SDK 兼容、创建、暂停/恢复与快照任务 | [sandbox-api/](sandbox-api/) |

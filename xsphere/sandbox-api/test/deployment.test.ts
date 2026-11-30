@@ -95,7 +95,9 @@ describe('private development chart', () => {
     const controller = objects.find((obj) => obj.kind === 'Deployment')
     expect(controller.metadata.namespace).toBe('controller-test')
     expect(controller.spec.template.spec.containers[0].args).toContain('--extensions=true')
-    expect(controller.spec.template.spec.containers[0].image).toEndWith(':v0.5.4')
+    expect(controller.spec.template.spec.containers[0].image).toBe(
+      'registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.12',
+    )
   })
 
   test('refuses implicit unauthenticated deployment or missing images', () => {

@@ -117,12 +117,12 @@ creates.
 helm upgrade --install agent-sandbox helm/ \
   -n agent-sandbox-system --create-namespace \
   --set controller.extensions=true \
-  --set image.tag=v0.5.4 \
+  --set image.tag=v1.0.12 \
   --set metrics.serviceMonitor.enabled=true
 ```
 
-Those three settings are the entire user-supplied values of the reference
-environment. `metrics.serviceMonitor.enabled` needs Prometheus Operator CRDs to
+For an existing v0.5.x installation, follow the [K3s upgrade order](k3s.md#upgrading-from-v05x)
+before upgrading the controller. `metrics.serviceMonitor.enabled` needs Prometheus Operator CRDs to
 already exist, so install [Layer 4](#layer-4--monitoring) first or add it on the
 next upgrade. The chart also has `metrics.prometheusRule.enabled` for a starter
 alert rule.

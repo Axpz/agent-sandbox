@@ -84,7 +84,10 @@
   ],
   "upstream": {
     "repository": "https://github.com/kubernetes-sigs/agent-sandbox",
-    "commit": "c8f29552bf6cc85c77d26ae2f24d88143b1201da"
+    "tag": "v1.0.12",
+    "commit": "4863a629bd6ea0c53a70c1712c46058f4b46f81b",
+    "controllerImage": "registry.k8s.io/agent-sandbox/agent-sandbox-controller@sha256:b0ee91a42129919179baf5f429979fee3ab1a3dac6855110b4648a6ff4b44103",
+    "routerImage": "registry.k8s.io/agent-sandbox/sandbox-router-go@sha256:d7e49efcb745dc8158b1e654d5acfb4f2bf252831a7b922f9c7ae4732977ff4b"
   },
   "runtime": {
     "documentation": "../runtime/README.md",

@@ -1,7 +1,9 @@
 # K3s integration
 
-The release entry is [`release.json`](../release.json). It pins the component
-versions used together; an xsphere tag does not upgrade a cluster automatically.
+[`release.json`](../release.json) records the published xsphere `1103.1` artifacts.
+This checkout targets upstream Agent Sandbox `v1.0.12` for the controller, CRDs
+and Router. The source revision and upstream image digests are recorded in the
+[import manifest](../archive/import-manifest.json).
 Keep environment values, registry access and TLS keys in `xsphere/local/` or
 existing Kubernetes Secrets.
 
@@ -20,12 +22,30 @@ monitoring/extension on the node; the dashboard displays capacity but does not
 extend a pool. Neither runtime installation nor storage setup is performed by
 the xsphere chart.
 
-Install matching Controller/CRDs and the **unmodified upstream Router chart**
-separately, using the versions in the release manifest. The Router example is
+Use the [controller chart](../../helm/) (0.1.5) with image tag `v1.0.12`
+and `controller.extensions=true`. Install the [Router chart](../../sandbox-router/helm/)
+(0.1.2) separately. The Router example for this version is
 [`values-router.example.yaml`](../deploy/values-router.example.yaml). Replace
 the documentation-only `192.0.2.10/32` with the real API endpoint CIDR, including
 any endpoint the Router actually uses. Sharing a namespace does not replace this
-NetworkPolicy exception. Choose an accessible, verified Router image.
+NetworkPolicy exception.
+
+## Upgrading from v0.5.x
+
+Check `status.storedVersions` on the Sandbox, SandboxClaim, SandboxTemplate and
+SandboxWarmPool CRDs. If any lists `v1alpha1`, complete the storage migration
+with the v0.5.x controller and conversion webhook still running. Once all four
+report only `v1beta1`, apply the CRDs from `helm/crds/` in this checkout,
+then upgrade the controller with the existing Helm release name and namespace.
+Helm skips existing CRDs during an upgrade. The [upstream migration guide](../../docs/api-migration-guide.md)
+includes the checks and webhook cleanup steps.
+
+Render the Router with the environment's reviewed values before upgrading it:
+
+```sh
+helm template sandbox-router sandbox-router/helm -n agent-sandbox-system \
+  -f xsphere/deploy/values-router.example.yaml
+```
 
 ## Render the integration
 

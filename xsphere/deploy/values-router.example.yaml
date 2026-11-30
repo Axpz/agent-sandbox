@@ -1,9 +1,9 @@
-# Values for the unmodified upstream Router v1.0.9 / chart 0.1.0.
+# Values for the upstream Router v1.0.12 / chart 0.1.2.
 namespace:
   name: agent-sandbox-system
 image:
-  repository: sandbox-router
-  tag: xsphere-afc6c6a
+  repository: registry.k8s.io/agent-sandbox/sandbox-router-go
+  tag: v1.0.12
 replicaCount: 1
 router:
   cacheNamespace: sandbox
