@@ -121,11 +121,6 @@ function sandboxState(sandbox: JsonObject): 'running' | 'paused' {
     : 'running'
 }
 
-function claimUsesAutoPause(claim: JsonObject): boolean {
-  const spec = (claim.spec ?? {}) as { lifecycle?: { shutdownTime?: string } }
-  return !spec.lifecycle?.shutdownTime
-}
-
 async function getBoundSandbox(id: string): Promise<BoundSandbox | null> {
   let sandbox: JsonObject
   try {
@@ -205,6 +200,19 @@ function sandboxResultFromBound(id: string, bound: BoundSandbox): SandboxResult 
   }
 }
 
+async function patchSandboxDeadline(
+  id: string,
+  bound: BoundSandbox,
+  deadline: string,
+): Promise<void> {
+  const spec = (bound.claim.spec ?? {}) as { lifecycle?: { shutdownTime?: string } }
+  if (spec.lifecycle?.shutdownTime) {
+    await patchClaimShutdownTime(bound.claimName, deadline)
+  } else {
+    await patchSandboxLifecycle(id, deadline)
+  }
+}
+
 async function extendSandboxTimeout(
   id: string,
   bound: BoundSandbox,
@@ -222,27 +230,36 @@ async function extendSandboxTimeout(
   )
 
   if (Date.parse(deadline) <= currentShutdownMs) return
-  if (claimUsesAutoPause(bound.claim)) {
-    await patchSandboxLifecycle(id, deadline)
-  } else {
-    await patchClaimShutdownTime(bound.claimName, deadline)
-  }
+  await patchSandboxDeadline(id, bound, deadline)
 }
 
 async function waitForSandbox(
   id: string,
   action: string,
   ready: (sandbox: JsonObject) => boolean,
-): Promise<JsonObject> {
+): Promise<void> {
   const deadline = Date.now() + config.createTimeoutMs
   for (;;) {
     const sandbox = await getSandboxCR(id)
-    if (ready(sandbox)) return sandbox
+    if (ready(sandbox)) return
     if (Date.now() > deadline) {
       throw new Error(`sandbox ${id} did not ${action} within ${config.createTimeoutMs}ms`)
     }
     await sleep(config.createPollMs)
   }
+}
+
+async function resumeSandboxPod(
+  id: string,
+  bound: BoundSandbox,
+  action: 'connect' | 'resume',
+): Promise<void> {
+  await patchSandboxOperatingMode(id, 'Running')
+  await waitForSandbox(id, action, (sandbox) => {
+    const status = (sandbox.status ?? {}) as ConditionList
+    return hasCondition(status, 'Ready') && !hasCondition(status, 'Suspended')
+  })
+  await initEnvd(id, envVarsOf(bound.claim))
 }
 
 function parseMetadataFilter(raw?: string): Record<string, string> {
@@ -470,13 +487,8 @@ export async function setSandboxTimeout(
   }
   if (sandboxState(bound.sandbox) === 'paused') return { status: 'conflict' }
 
-  const durationSeconds = Math.max(timeoutSeconds, 0)
-  const deadline = new Date(Date.now() + durationSeconds * 1000).toISOString()
-  if (claimUsesAutoPause(bound.claim)) {
-    await patchSandboxLifecycle(id, deadline)
-  } else {
-    await patchClaimShutdownTime(bound.claimName, deadline)
-  }
+  const deadline = new Date(Date.now() + Math.max(timeoutSeconds, 0) * 1000).toISOString()
+  await patchSandboxDeadline(id, bound, deadline)
   logger.info(
     { claimName: bound.claimName, sandboxID: id, deadline, timeoutSeconds },
     'sandbox timeout set',
@@ -503,12 +515,7 @@ export async function connectSandbox(id: string, timeoutSeconds: number): Promis
     return { status: 'running', value: sandboxResultFromBound(id, bound) }
   }
 
-  await patchSandboxOperatingMode(id, 'Running')
-  await waitForSandbox(id, 'connect', (sandbox) => {
-    const status = (sandbox.status ?? {}) as ConditionList
-    return hasCondition(status, 'Ready') && !hasCondition(status, 'Suspended')
-  })
-  await initEnvd(id, envVarsOf(bound.claim))
+  await resumeSandboxPod(id, bound, 'connect')
   logger.info({ claimName: bound.claimName, sandboxID: id }, 'sandbox connected and resumed')
   return { status: 'resumed', value: sandboxResultFromBound(id, bound) }
 }
@@ -563,20 +570,9 @@ export async function resumeSandbox(
   }
   if (sandboxState(bound.sandbox) === 'running') return { status: 'conflict' }
 
-  const durationSeconds = Math.max(timeoutSeconds, 0)
-  const deadline = new Date(Date.now() + durationSeconds * 1000).toISOString()
-  if (claimUsesAutoPause(bound.claim)) {
-    await patchSandboxLifecycle(id, deadline)
-  } else {
-    await patchClaimShutdownTime(bound.claimName, deadline)
-  }
-  await patchSandboxOperatingMode(id, 'Running')
-  await waitForSandbox(id, 'resume', (sandbox) => {
-    const status = (sandbox.status ?? {}) as ConditionList
-    return hasCondition(status, 'Ready') && !hasCondition(status, 'Suspended')
-  })
-
-  await initEnvd(id, envVarsOf(bound.claim))
+  const deadline = new Date(Date.now() + Math.max(timeoutSeconds, 0) * 1000).toISOString()
+  await patchSandboxDeadline(id, bound, deadline)
+  await resumeSandboxPod(id, bound, 'resume')
   logger.info({ claimName: bound.claimName, sandboxID: id }, 'sandbox resumed')
   return {
     status: 'ok',
