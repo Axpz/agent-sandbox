@@ -117,7 +117,7 @@ creates.
 helm upgrade --install agent-sandbox helm/ \
   -n agent-sandbox-system --create-namespace \
   --set controller.extensions=true \
-  --set image.tag=v1.0.12 \
+  --set image.tag=v1.0.13 \
   --set metrics.serviceMonitor.enabled=true
 ```
 

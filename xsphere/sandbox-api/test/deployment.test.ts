@@ -96,7 +96,7 @@ describe('private development chart', () => {
     expect(controller.metadata.namespace).toBe('controller-test')
     expect(controller.spec.template.spec.containers[0].args).toContain('--extensions=true')
     expect(controller.spec.template.spec.containers[0].image).toBe(
-      'registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.12',
+      'registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.13',
     )
   })
 

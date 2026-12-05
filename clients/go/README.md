@@ -162,6 +162,9 @@ fmt.Printf("downloaded %d bytes\n", written)
 // Check existence
 exists, err := sb.Exists(ctx, "script.py")
 
+// Get a file's type, size, mode, and modification time (sandboxd runtime only)
+info, err := sb.Stat(ctx, "script.py")
+
 // Create a directory, rename a file, and copy it (sandboxd runtime only)
 err = sb.Mkdir(ctx, "out/logs", true) // parents
 if err != nil { log.Fatal(err) }
@@ -192,7 +195,7 @@ streams the archive once, and the unpack is not atomic. `Write()` and `WriteRead
 atomic.
 
 `Read()` and `ReadTo()` responses are capped by `MaxDownloadSize` (256 MB by
-default). `Run()` responses are capped at 16 MB; `List()`/`Exists()` at 8 MB.
+default). `Run()` responses are capped at 16 MB; `List()`/`Exists()`/`Stat()` at 8 MB.
 
 ### Runtime Health and Metadata
 
@@ -287,10 +290,23 @@ caller that stops consuming without cancelling can retain resources and block
 the process through backpressure. Unconsumed ordinary EOF or transport faults
 are not guaranteed to be discovered automatically.
 
+To feed the process input, call `handle.WriteStdin(ctx, data)`, then
+`handle.CloseStdin(ctx)` to send EOF. Writes are sent in chunks of at most 1 MiB
+and serialized per handle. They are not retried, so a failed write may have
+delivered a prefix.
+
+Pass `sandbox.WithPTY(cols, rows)` to `Start` to run the command on a
+pseudo-terminal. Both dimensions must be in `[1, 65535]`, and `Start` rejects
+anything else with `InvalidArgument`. On a PTY, the daemon merges stderr into the
+stdout stream, and `CloseStdin` returns `FailedPrecondition` because the terminal
+ends input with Ctrl-D instead. Call `handle.ResizeTTY(ctx, cols, rows)` to
+update the window size while the process runs. `Run` rejects `WithPTY`; use
+`Start` for interactive programs.
+
 `Start` never retries non-idempotent process creation and rejects
 `WithMaxAttempts(n)` when `n > 1`. Transport attempts before a request reaches
-the service are not a guarantee of repeated command execution. stdin, PTY,
-reattachment, and automatic process recreation are not provided by this API.
+the service are not a guarantee of repeated command execution. Reattachment and
+automatic process recreation are not provided by this API.
 
 ### 5. Custom TLS / Transport
 
@@ -448,6 +464,10 @@ sb.Open(ctx)       // reconnects to the same sandbox
 This is useful for suspending a session (e.g., between user requests in a
 web service) while keeping the sandbox warm. `Close()` deletes the claim;
 `Disconnect(ctx)` preserves it.
+
+Set `Options.WaitForTermination` to make `Close()` return only after the claim
+is gone. Foreground deletion holds the claim only for dependents the garbage
+collector has already seen, so this does not promise the Pod has stopped.
 
 ## Suspend and Resume
 

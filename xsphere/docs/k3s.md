@@ -1,7 +1,7 @@
 # K3s integration
 
 [`release.json`](../release.json) records the published xsphere `1103.1` artifacts.
-This checkout targets upstream Agent Sandbox `v1.0.12` for the controller, CRDs
+This checkout targets upstream Agent Sandbox `v1.0.13` for the controller, CRDs
 and Router. The source revision and upstream image digests are recorded in the
 [import manifest](../archive/import-manifest.json).
 Keep environment values, registry access and TLS keys in `xsphere/local/` or
@@ -22,13 +22,24 @@ monitoring/extension on the node; the dashboard displays capacity but does not
 extend a pool. Neither runtime installation nor storage setup is performed by
 the xsphere chart.
 
-Use the [controller chart](../../helm/) (0.1.5) with image tag `v1.0.12`
+Use the [controller chart](../../helm/) (0.1.5) with image tag `v1.0.13`
 and `controller.extensions=true`. Install the [Router chart](../../sandbox-router/helm/)
 (0.1.2) separately. The Router example for this version is
 [`values-router.example.yaml`](../deploy/values-router.example.yaml). Replace
 the documentation-only `192.0.2.10/32` with the real API endpoint CIDR, including
 any endpoint the Router actually uses. Sharing a namespace does not replace this
 NetworkPolicy exception.
+
+## Upgrading from v1.0.12
+
+Agent Sandbox v1.0.13 keeps `PodScheduled` and `Finished` conditions on the
+resource. Check the condition status when reading it. A finished SandboxClaim's
+`ttlSecondsAfterFinished` continues during suspension. Leave that field unset
+for workspaces meant to remain paused indefinitely.
+
+Deployments using the example Router's `allow-all` mode must have
+`ROUTER_AUTH_TOKEN` unset for the Go Router to start. See the
+[upstream release notes](https://github.com/kubernetes-sigs/agent-sandbox/releases/tag/v1.0.13#-action-required).
 
 ## Upgrading from v0.5.x
 

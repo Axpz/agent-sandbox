@@ -5,7 +5,7 @@
 `appVersion` 与 Git tag 均为 `1103.1`。
 
 本分支的 Controller、CRD、Router 和上游 SDK 已对齐 Kubernetes SIGs 稳定版
-`v1.0.12`。从 `1103.1` 升级已有集群前，请先核对四个 CRD 的存储版本，
+`v1.0.13`。从 `1103.1` 升级已有集群前，请先核对四个 CRD 的存储版本，
 再按 [K3s 升级顺序](docs/k3s.md#upgrading-from-v05x) 更新组件。
 
 | 内容 | 维护入口 |

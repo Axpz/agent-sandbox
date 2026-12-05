@@ -323,7 +323,7 @@ For every inbound request, the proxy resolves the upstream in this order: explic
 
 ## Authorization
 
-The router resolves the upstream after header parsing, then runs every request through an `authz.Authorizer` before proxying it, so authorization sees the Sandbox UID the cache selected. The default is `authz.AllowAll`, which preserves the Python router's no-auth contract: anything that reaches the router with a valid `X-Sandbox-ID` is forwarded. Two other built-in authorizers — TokenReview and scoped-token, both described below — are selectable via `--authz-mode`.
+The router resolves the upstream after header parsing, then runs every request through an `authz.Authorizer` before proxying it, so authorization sees the Sandbox UID the cache selected. The default is `authz.AllowAll`, which does not authenticate requests: anything that reaches the router with a valid `X-Sandbox-ID` is forwarded. Two other built-in authorizers — TokenReview and scoped-token, both described below — are selectable via `--authz-mode`.
 
 The `Authorizer` interface is intentionally simple:
 
@@ -465,7 +465,7 @@ All metrics live under a private Prometheus registry (no controller-runtime metr
 | `sandbox_router_requests_total` | counter | `method`, `code`, `sandbox_namespace` |
 | `sandbox_router_request_duration_seconds` | histogram | `method`, `code`, `sandbox_namespace` |
 | `sandbox_router_inflight_requests` | gauge | — |
-| `sandbox_router_upstream_errors_total` | counter | `sandbox_namespace`, `reason` (`dial` / `timeout` / `tls` / `eof` / `other`) |
+| `sandbox_router_upstream_errors_total` | counter | `sandbox_namespace`, `reason` (`dial` / `timeout` / `tls` / `eof` / `client_canceled` / `other`) |
 | `sandbox_router_upstream_retries_total` | counter | `sandbox_namespace` |
 | `sandbox_router_cache_invalidations_total` | counter | `sandbox_namespace` (KEP-NNNN active invalidation: bumped when the proxy evicts a cached IP after a dial failure) |
 | `sandbox_router_authz_decisions_total` | counter | `sandbox_namespace`, `decision` (`allow` / `deny`) |
@@ -590,7 +590,7 @@ The Docker image is built by `dev/tools/push-images`, which is patched to use th
 
 ## Compatibility with the Python router
 
-This Go router is a **drop-in replacement** for the protocol contract: same `sandbox-router-svc:8080` Service name, same headers, same JSON error shape, same `PROXY_TIMEOUT_SECONDS` and `CLUSTER_DOMAIN` env-var support. The Python router's source is retained at `clients/python/agentic-sandbox-client/sandbox-router/` for reference until deprecation is formalized; the Docker images, however, are distinct (`sandbox-router` vs `sandbox-router-go`).
+This Go router is a **drop-in replacement** for the protocol contract: same `sandbox-router-svc:8080` Service name, same headers, same JSON error shape, same `PROXY_TIMEOUT_SECONDS` and `CLUSTER_DOMAIN` env-var support. It does not enforce `ROUTER_AUTH_TOKEN`, which the Python router requires unless `ALLOW_UNAUTHENTICATED_ROUTER` is `true`, and refuses to start while it is set unless `--authz-mode` rejects tokenless requests (`scoped-token`, or `tokenreview` with `--authz-tokenreview-require-token`). Clients that send the shared token are rejected in both modes, so issue each a matching credential first. The Python router's source is retained at `clients/python/agentic-sandbox-client/sandbox-router/` for reference until deprecation is formalized; the Docker images, however, are distinct (`sandbox-router` vs `sandbox-router-go`).
 
 What's new beyond the Python router:
 
