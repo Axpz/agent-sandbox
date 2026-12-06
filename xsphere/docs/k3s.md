@@ -1,6 +1,6 @@
 # K3s integration
 
-[`release.json`](../release.json) records the published xsphere `1103.1` artifacts.
+[`release.json`](../release.json) pins the xSphere 0.3.0 runtime sources, binary checksums and observed image digests.
 This checkout targets upstream Agent Sandbox `v1.0.13` for the controller, CRDs
 and Router. The source revision and upstream image digests are recorded in the
 [import manifest](../archive/import-manifest.json).
