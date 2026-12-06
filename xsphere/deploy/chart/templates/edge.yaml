@@ -33,7 +33,17 @@ specific status to a retryable 503.
 Requires $ensure_running_id to be `set` in the enclosing server block, and a
 static sandbox-api Service in the same namespace.
 */ -}}
-{{- define "xsphere.ensureRunningLocation" -}}
+{{- define "xsphere.sandboxLocations" -}}
+location / {
+    auth_request /__ensure_running;
+    auth_request_set $sandbox_connect_status $upstream_status;
+    error_page 500 = @sandbox_auth_error;
+    proxy_set_header X-Sandbox-Namespace {{ include "xsphere.workloadNamespace" .root }};
+    proxy_set_header X-Sandbox-ID {{ .id }};
+    proxy_set_header X-Sandbox-Port {{ .port }};
+    {{- include "xsphere.proxySettings" .root | nindent 4 }}
+    proxy_pass http://sandbox-router-svc.{{ .root.Release.Namespace }}.svc.{{ .root.Values.router.clusterDomain }}:8080;
+}
 location = /__ensure_running {
     internal;
     proxy_method POST;
@@ -44,8 +54,6 @@ location = /__ensure_running {
     rewrite ^ /sandboxes/$ensure_running_id/connect break;
     proxy_pass http://sandbox-api;
 }
-{{- end -}}
-{{- define "xsphere.authErrorLocation" -}}
 location @sandbox_auth_error {
     if ($sandbox_connect_status = 409) {
         add_header Retry-After 2 always;
@@ -77,36 +85,14 @@ server {
     if ($http_e2b_sandbox_port = "") { return 400 "missing E2b-Sandbox-Port header\n"; }
     set $ensure_running_id $http_e2b_sandbox_id;
     {{- include "xsphere.previewEntry" . | nindent 4 }}
-    location / {
-        auth_request /__ensure_running;
-        auth_request_set $sandbox_connect_status $upstream_status;
-        error_page 500 = @sandbox_auth_error;
-        proxy_set_header X-Sandbox-Namespace {{ include "xsphere.workloadNamespace" . }};
-        proxy_set_header X-Sandbox-ID $http_e2b_sandbox_id;
-        proxy_set_header X-Sandbox-Port $http_e2b_sandbox_port;
-        {{- include "xsphere.proxySettings" . | nindent 8 }}
-        proxy_pass http://sandbox-router-svc.{{ .Release.Namespace }}.svc.{{ .Values.router.clusterDomain }}:8080;
-    }
-    {{- include "xsphere.ensureRunningLocation" . | nindent 4 }}
-    {{- include "xsphere.authErrorLocation" . | nindent 4 }}
+    {{- include "xsphere.sandboxLocations" (dict "root" . "id" "$http_e2b_sandbox_id" "port" "$http_e2b_sandbox_port") | nindent 4 }}
 }
 server {
     listen 80;
     server_name ~^(?<sbport>[0-9]+)-(?<sbid>[^.]+)\.{{ regexQuoteMeta .Values.domain }}$;
     set $ensure_running_id $sbid;
     {{- include "xsphere.previewEntry" . | nindent 4 }}
-    location / {
-        auth_request /__ensure_running;
-        auth_request_set $sandbox_connect_status $upstream_status;
-        error_page 500 = @sandbox_auth_error;
-        proxy_set_header X-Sandbox-Namespace {{ include "xsphere.workloadNamespace" . }};
-        proxy_set_header X-Sandbox-ID $sbid;
-        proxy_set_header X-Sandbox-Port $sbport;
-        {{- include "xsphere.proxySettings" . | nindent 8 }}
-        proxy_pass http://sandbox-router-svc.{{ .Release.Namespace }}.svc.{{ .Values.router.clusterDomain }}:8080;
-    }
-    {{- include "xsphere.ensureRunningLocation" . | nindent 4 }}
-    {{- include "xsphere.authErrorLocation" . | nindent 4 }}
+    {{- include "xsphere.sandboxLocations" (dict "root" . "id" "$sbid" "port" "$sbport") | nindent 4 }}
 }
 {{- if .Values.edge.tls.enabled }}
 server {
@@ -116,18 +102,7 @@ server {
     server_name ~^(?<sbport>[0-9]+)-(?<sbid>[^.]+)\.{{ regexQuoteMeta .Values.domain }}$;
     set $ensure_running_id $sbid;
     {{- include "xsphere.previewEntry" . | nindent 4 }}
-    location / {
-        auth_request /__ensure_running;
-        auth_request_set $sandbox_connect_status $upstream_status;
-        error_page 500 = @sandbox_auth_error;
-        proxy_set_header X-Sandbox-Namespace {{ include "xsphere.workloadNamespace" . }};
-        proxy_set_header X-Sandbox-ID $sbid;
-        proxy_set_header X-Sandbox-Port $sbport;
-        {{- include "xsphere.proxySettings" . | nindent 8 }}
-        proxy_pass http://sandbox-router-svc.{{ .Release.Namespace }}.svc.{{ .Values.router.clusterDomain }}:8080;
-    }
-    {{- include "xsphere.ensureRunningLocation" . | nindent 4 }}
-    {{- include "xsphere.authErrorLocation" . | nindent 4 }}
+    {{- include "xsphere.sandboxLocations" (dict "root" . "id" "$sbid" "port" "$sbport") | nindent 4 }}
 }
 {{- end }}
 {{- if .Values.edge.frontend.enabled }}
@@ -156,18 +131,7 @@ server {
     if ($sbport ~ "^({{ join "|" .Values.edge.blockedPublicPorts }})$") { return 403; }
     {{- end }}
     set $ensure_running_id $sbid;
-    location / {
-        auth_request /__ensure_running;
-        auth_request_set $sandbox_connect_status $upstream_status;
-        error_page 500 = @sandbox_auth_error;
-        proxy_set_header X-Sandbox-Namespace {{ include "xsphere.workloadNamespace" . }};
-        proxy_set_header X-Sandbox-ID $sbid;
-        proxy_set_header X-Sandbox-Port $sbport;
-        {{- include "xsphere.proxySettings" . | nindent 8 }}
-        proxy_pass http://sandbox-router-svc.{{ .Release.Namespace }}.svc.{{ .Values.router.clusterDomain }}:8080;
-    }
-    {{- include "xsphere.ensureRunningLocation" . | nindent 4 }}
-    {{- include "xsphere.authErrorLocation" . | nindent 4 }}
+    {{- include "xsphere.sandboxLocations" (dict "root" . "id" "$sbid" "port" "$sbport") | nindent 4 }}
 }
 {{- end }}
 {{- if .Values.edge.apiLookupHost }}

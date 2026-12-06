@@ -678,13 +678,18 @@ describe('imported sandbox-api compatibility', () => {
     expect(patchLifecycle).not.toHaveBeenCalled()
   })
 
-  test('pause/resume preserves ownership and performs only operatingMode transitions', async () => {
+  test('pause/resume preserves ownership and explicit resume replaces the deadline', async () => {
+    const originalDeadline = '2099-01-01T00:00:00Z'
+    read(sandboxes, 'sandbox-a').spec.shutdownTime = originalDeadline
     expect((await request('/sandboxes/sandbox-a/pause', 'POST')).status).toBe(204)
     expect((await request('/sandboxes/sandbox-a/pause', 'POST')).status).toBe(409)
     expect((await request('/sandboxes/sandbox-a/timeout', 'POST', { timeout: 60 })).status).toBe(
       409,
     )
     expect((await request('/sandboxes/sandbox-a/resume', 'POST', {})).status).toBe(201)
+    expect(Date.parse(read(sandboxes, 'sandbox-a').spec.shutdownTime ?? '')).toBeLessThan(
+      Date.parse(originalDeadline),
+    )
     expect((await request('/sandboxes/sandbox-a/resume', 'POST', {})).status).toBe(409)
     expect(patchMode.mock.calls).toEqual([
       ['sandbox-a', 'Suspended'],
@@ -716,6 +721,7 @@ describe('imported sandbox-api compatibility', () => {
     expect((await request('/sandboxes/sandbox-a/connect', 'POST', { timeout: 60 })).status).toBe(
       201,
     )
+    expect(patchLifecycle).not.toHaveBeenCalled()
   })
 
   test('timeout selects the correct lifecycle owner', async () => {
