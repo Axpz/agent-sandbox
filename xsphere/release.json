@@ -1,78 +1,73 @@
 {
-  "schemaVersion": 1,
-  "version": "1103.1",
+  "schemaVersion": 2,
+  "version": "0.3.0",
+  "tag": "xsphere-v0.3.0",
   "branch": "xsphere/main",
   "chart": {
     "path": "xsphere/deploy/chart",
-    "version": "1103.1.0",
-    "appVersion": "1103.1"
+    "version": "1103.1.1",
+    "appVersion": "0.3.0"
+  },
+  "agentSandbox": {
+    "upstreamVersion": "v1.0.13",
+    "upstreamCommit": "6e91e34a435c820b91ca3130741d66e4a1c288ce",
+    "controllerImage": "registry.k8s.io/agent-sandbox/agent-sandbox-controller@sha256:28496b7eae1e878f19e66e268906da2b1d029701ef684ac3bd6514f124a3715d",
+    "routerImage": "registry.k8s.io/agent-sandbox/sandbox-router-go@sha256:12b82cfbcfe12f435e2a02e02392fd47a5dcb76b6d8de67d0320e2a9f0792182"
   },
   "gvisor": {
     "repository": "https://github.com/Axpz/gvisor",
-    "tag": "1103.1",
-    "commit": "8daf1a4aa63ddbc2c07bb302ab086a9ec8b8ee22",
-    "artifactTag": "1029.1",
-    "platform": "linux/amd64",
-    "artifacts": {
-      "gvisor-linux-amd64-1029.1.tar.zstd": "c791cbc1963d440c31275156eb60885f0455edb34c4921f60867a8102d954e91"
-    },
+    "tag": "release-20261130.0-xsphere.1",
+    "commit": "e7f57303928b0af9a08a5fab42366f1b8f901fd5",
+    "upstreamTag": "release-20261130.0",
+    "upstreamCommit": "9ad4efe6c12ee65ef8a6103dc84beee7ade14cbe",
+    "shimRestorePatchSHA256": "9010577ba99c6bbc39da9441d67143010dfdbe2ed903498f70ca473baeca631d",
     "runtimeClassName": "gvisor-x",
-    "artifactUrl": "https://github.com/Axpz/gvisor/releases/download/1029.1/gvisor-linux-amd64-1029.1.tar.zstd"
+    "filesSha256": {
+      "linux/amd64": {
+        "runsc": "772b061deaca8ef787f898a74da258560ca1da8c32036a32df8ea5ebc9bfb9b2",
+        "containerd-shim-runsc-v1": "9cb6c390c31c4bd1d311bf78a91e6308d5176e81286165a83d8d207f18fec81a",
+        "gvisor-bin/checkpointgofer": "5b3330ceb99c04466220f5c0577d930468afb433fd8b7f7c5ab79b3599638fb0",
+        "gvisor-bin/gvisor-proc-umounter": "f8bcc91a9ea695c817cab5e401f93d02b791717385c95ac5d4d9b4d2ff42f7ab",
+        "gvisor-bin/gvisor-sentry-prewarmer": "8308bb041743dcd48fd5a60ee50f6cefb53721926d5b8a2b7befd1347e6d659b",
+        "gvisor-bin/gvisor_sentry": "6ac99c5f04d606be80a23249c6ae11c059aed831d73892ca44d132a4f2b7a54d",
+        "gvisor-bin/runsc-fd-parking": "c367c27ce0da4ce8529c9ba0b091eda0e159e966062137e963d451c37d25880a",
+        "gvisor-bin/runsc-metric-server": "b962aeb839d7ae9c7c267d377da9200ee47da67fcd2d20f888de114c4afe90ab",
+        "gvisor-bin/runsc-netgofer": "27d50efc62a2b1ef172594bb8f5da42f36486eb1b5197866ec1d0ea48b57820f"
+      },
+      "linux/arm64": {
+        "runsc": "ccb3a84b11d468d2f8554e4fbecd5bf789636e552145a488b921e5fc9ce4d302",
+        "containerd-shim-runsc-v1": "7c92ee902917a62f017c114b884c0885ee6c256544f5459e98c2a5a51d502ec2",
+        "gvisor-bin/checkpointgofer": "bcb7a62248e2b9426d3d6c5be8c2e44bdd44604093338a8081a1f96e31a3b560",
+        "gvisor-bin/gvisor-proc-umounter": "301332a940a50a73a562164a529279987112681566d6e3d476ac4d24dde3fdb3",
+        "gvisor-bin/gvisor-sentry-prewarmer": "3eea5caf0d92eebd2298a2f05f0c64a94e7c545c26c2873b8ea9e04efbae5ad2",
+        "gvisor-bin/gvisor_sentry": "bb070e5ed304697780a5cfc3d10a4d1a04a944f694af70d286523b52b8320f02",
+        "gvisor-bin/runsc-fd-parking": "fd29ac2a131d6ea740b2c5df72ba199405665fcbedee419dbbf1369530b3d39a",
+        "gvisor-bin/runsc-metric-server": "5fdd00b226e0352424399dde7c5a9e855e34f508ae23522fad6097ac9edbad92",
+        "gvisor-bin/runsc-netgofer": "677d7a286ecb666dfdb3a6194b2330d98aa910f9fafc677027010ce286a5120d"
+      }
+    }
   },
   "sandboxApi": {
-    "sourceBaseCommit": "ecb1b8f1843b0c5f979216f8302207c5d30a5f79",
     "sourcePath": "xsphere/sandbox-api",
-    "runtimeSourceChanged": false,
-    "artifactTag": "1029.1",
-    "imageIndexDigest": "sha256:3ec964e8a9fceeddbae3eee1af234960f5c5fe9beca944baa7a7a44feef1fd1d",
-    "platforms": [
-      "linux/amd64",
-      "linux/arm64"
-    ],
-    "distribution": "Existing 1029.1 OCI archive; import/retag into the selected registry.",
-    "artifactUrl": "https://github.com/Axpz/agent-sandbox/releases/download/1029.1/sandbox-api-1029.1.oci.tar",
-    "archiveSha256": "f3d20450ef5de0af074f47414e4c9b0f65c947f07f268c750f98b4743209ae3d"
+    "sourceCommit": "05a509ec92da3b3cdeddb9a29ad280c9e49afaa3"
   },
-  "controller": {
-    "artifactVersion": "v0.5.4-xsphere.1",
-    "imageDigest": "sha256:de6316252051893183f7835fc429620c3e470a54d4258bcae6df183aa98df1ed",
-    "chartSha256": "6a8d4d928c67dd00547b9adfe625861db51a65f323faf2916842aeddffd0c39f",
-    "distribution": "Existing downstream controller/chart artifact; not rebuilt by this release. Repository-root controller sources are the upstream development tree, not proof of this deployed artifact."
-  },
-  "router": {
-    "chartSourceTag": "v1.0.9",
-    "chartVersion": "0.1.0",
-    "chartSha256": "e12d9c961e7edaf107d2650884d9140be1d4dd57514cac56c745d3cceb09ec20",
-    "chartModified": false,
-    "imageRevision": "afc6c6a",
-    "imageDigest": "sha256:133e1ec3cc0da3965ff699f4fc78d940bc109a0460c022e1cf595687ade1c64d"
-  },
-  "storage": {
-    "provisioner": "OpenEBS LVM CSI",
-    "chartVersion": "1.10.1",
-    "storageClass": "xsphere-lvm",
-    "workspaceSize": "10Gi"
-  },
-  "monitoring": {
-    "chart": "prometheus-community/kube-prometheus-stack",
-    "chartVersion": "89.2.2",
-    "chartSha256": "05483f2ca0b047880e39869927ed7d313a365e7cd030e8fa782a755e44514d8f",
-    "dashboardPath": "xsphere/deploy/chart/files/dashboards"
-  },
-  "workloadTemplate": {
-    "distribution": "Environment-specific image and template are selected in private values; reuse the reviewed existing template by default.",
-    "warmPoolReplicas": 2,
-    "observabilityEnabled": false
-  },
-  "scope": {
-    "applicationSourceIncluded": false,
-    "customerConfigurationIncluded": false,
-    "clusterUpgradePerformed": false
-  },
-  "edge": {
-    "sourcePath": "xsphere/deploy/chart/templates/edge.yaml",
-    "nginxVersion": "1.27.0",
-    "observedImageDigest": "sha256:7183446dbb193731a504732a9399947a37f54477a61efff97113ebd23f31ad00",
-    "configuration": "Internal SDK routing, optional public preview restrictions and private read-only lookup; environment hostnames selected in local values."
+  "observedDeployments": {
+    "upstream-controller-arm64": {
+      "platform": "linux/arm64",
+      "controllerDigest": "sha256:28496b7eae1e878f19e66e268906da2b1d029701ef684ac3bd6514f124a3715d",
+      "routerDigest": "sha256:12b82cfbcfe12f435e2a02e02392fd47a5dcb76b6d8de67d0320e2a9f0792182",
+      "apiDigest": "sha256:6eab8b948645b5e09ac7d752b9e3a8f62cb350549065143728537250e146e165",
+      "apiSourceCommit": "cc7772c8cc627505423cdf3a2804f5484f3f7bbc"
+    },
+    "hex-x-controller-amd64": {
+      "platform": "linux/amd64",
+      "controllerVersion": "v1.0.13-xsphere.1",
+      "controllerPatchSha256": "113e700c0f218dd52f8a3432136ddc40603ff901bb7532973490eafc870bb8c0",
+      "controllerDigest": "sha256:ddf0d4c771dd175f16c54e2b989d0d423cd6a079f2810697ff0439e4c808140a",
+      "routerDigest": "sha256:148dbf8732221c8bfa8e1b60a216eb69cf22610662ed6469e70d7a964762da4d",
+      "apiDigest": "sha256:3ec964e8a9fceeddbae3eee1af234960f5c5fe9beca944baa7a7a44feef1fd1d",
+      "apiSourceCommit": "ecb1b8f1843b0c5f979216f8302207c5d30a5f79",
+      "apiArtifactUrl": "https://github.com/Axpz/agent-sandbox/releases/download/1029.1/sandbox-api-1029.1.oci.tar"
+    }
   }
 }

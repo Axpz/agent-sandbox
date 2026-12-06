@@ -1,25 +1,15 @@
 # gVisor runtime
 
-Source and build/install tooling live in [Axpz/gvisor](https://github.com/Axpz/gvisor),
-on `xsphere/main`. This repository references that runtime; it does not duplicate
-its patches or node installer.
+xSphere 0.3.0 uses [release-20261130.0-xsphere.1](https://github.com/Axpz/gvisor/tree/release-20261130.0-xsphere.1).
+The tag pins upstream `release-20261130.0` plus the shim changes for restoring
+from a host checkpoint. The release manifest records both source commits and
+the SHA-256 of each installed runtime binary on Linux amd64 and arm64.
 
-- Coordinated xsphere tag: **1103.1**.
-- Source commit: `8daf1a4aa63ddbc2c07bb302ab086a9ec8b8ee22`.
-- Upstream base: `release-20261026.0`.
-- Customizations: ARM64 PAC checkpoint/restore and the shim's host-image-path
-  restore integration.
-- `1103.1` uses exactly the same gVisor commit as `1029.1`; existing Linux AMD64
-  installation archives remain at the [1029.1 release](https://github.com/Axpz/gvisor/releases/tag/1029.1).
-  Checksums are pinned in [`release.json`](../release.json). No runtime rebuild is
-  implied by the coordinated version label.
+Use the checksum file for the node architecture from the xSphere release.
+Run `sha256sum -c /path/to/gvisor-linux-arm64.SHA256SUMS` from the runtime
+directory on an arm64 node. The checks cover runsc, the containerd shim and
+the executables in `gvisor-bin/`. The runtime class is `gvisor-x`.
 
-Register the installed runtime as `gvisor-x` for new K3s profiles. Existing
-RuntimeClasses and running sandboxes are not renamed by a source release.
-Preserve compatible images, runtime binaries, checkpoint files and PVCs when
-planning an upgrade. A tag or Pod Ready alone does not establish memory recovery.
-
-Historical shim-only artifacts and their test scope are retained in the
-[2026-10-07 record](../archive/runtime-baseline-20261007.md). They are not the current
-runtime package. The current release reuses prior build/test evidence; it does not
-claim a new node-reboot or end-to-end restore test.
+For checkpoint prerequisites and restore behavior, see the
+[lifecycle guide](../docs/lifecycle.md). For older binaries and hashes, use
+the [1103.1 manifest](https://github.com/Axpz/agent-sandbox/blob/1103.1/xsphere/release.json).

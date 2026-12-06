@@ -1,8 +1,8 @@
 # xsphere
 
-日常维护分支为 **`xsphere/main`**。当前发布 **1103.1**，组件版本与镜像摘要见
-[`release.json`](release.json)。Helm 要求三段版本号，因此 chart 为 `1103.1.0`，
-`appVersion` 与 Git tag 均为 `1103.1`。
+日常维护分支为 **`xsphere/main`**。当前发布 **`xsphere-v0.3.0`**，Helm chart
+版本为 `1103.1.1`，`appVersion` 为 `0.3.0`。组件源码、各架构的运行时校验值和已部署镜像摘要见
+[`release.json`](release.json)。
 
 本分支的 Controller、CRD、Router 和上游 SDK 已对齐 Kubernetes SIGs 稳定版
 `v1.0.13`。从 `1103.1` 升级已有集群前，请先核对四个 CRD 的存储版本，
@@ -14,7 +14,7 @@
 | Edge、模板、热池与监控面板 | [deploy/chart/](deploy/chart/) |
 | K3s 命名空间、上游组件接入与部署示例 | [docs/k3s.md](docs/k3s.md) |
 | Controller、CRD、Router | 仓库根目录的上游实现与工具链 |
-| runsc 与恢复 shim | 外部 [Axpz/gvisor](https://github.com/Axpz/gvisor/tree/xsphere/main)，本仓库仅[引用版本](runtime/README.md) |
+| runsc 与恢复 shim | 外部 [Axpz/gvisor](https://github.com/Axpz/gvisor/tree/release-20261130.0-xsphere.1)，本仓库仅[引用版本](runtime/README.md) |
 
 ```text
 CodeSphere / SDK → sandbox-api → Kubernetes → Controller → Sandbox Pod + PVC
@@ -35,9 +35,9 @@ make -C xsphere render
 Router 使用[上游 chart values](deploy/values-router.example.yaml)。通用单命名空间
 开发配置继续支持，操作说明见 [deployment](docs/deployment.md)。
 
-正式发布使用不可变 tag 与 GitHub Release；发布清单分别固定上游组件、API 镜像和
-外部 gVisor 版本，不因整套版本号变化就重建所有组件。`1103.1` 的 API 运行代码与
-`1029.1` 相同；gVisor 也复用 `1029.1` 的提交和安装包。
+发布清单中 `sandboxApi.sourceCommit` 指向本版 API 源码。`observedDeployments` 分别记录
+ARM64 上游 Controller 和 AMD64 定制热池命名 Controller 搭配的实际镜像，供核对现有部署。
+本次 GitHub Release 提供 Helm chart、发布清单和校验文件。
 
 环境域名、节点、registry 与配置保存在忽略的 `local/` 或私有环境仓库，凭据和 TLS
 私钥使用现有 Secret。CodeSphere 前后端源码、用户文件和数据库继续在各自系统维护。
