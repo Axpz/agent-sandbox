@@ -1,0 +1,59 @@
+name: Stage xSphere runtime for native verification
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful xSphere runtime integration run
+        required: true
+        type: string
+      version:
+        description: Planned xSphere version without the v prefix
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/xsphere/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Verify provenance and attach intact archives to an unpublished draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+          VERSION: ${{ inputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          root="repos/$REPO"
+          run="$root/actions/runs/$RUN_ID"
+          gh api "$run" > run.json
+          jq -e --arg repo "$REPO" '
+            .head_repository.full_name == $repo and .head_branch == "xsphere/main" and
+            .path == ".github/workflows/xsphere-runtime.yml" and
+            (.event == "push" or .event == "workflow_dispatch") and .conclusion == "success"
+          ' run.json >/dev/null
+          pin=$(gh api "$root/contents/xsphere/runtime/candidate.json?ref=$GITHUB_SHA" --jq .content | base64 -d | jq -er .commit)
+          [[ "$pin" =~ ^[0-9a-f]{40}$ ]]
+          gh api "$run/artifacts" > artifacts.json
+          for arch in amd64 arm64; do
+            name="gvisor-linux-$arch"
+            read -r id digest < <(jq -er --arg name "$name" '
+              [.artifacts[] | select(.name == $name and .expired == false)] |
+              select(length == 1) | .[0] | [.id, .digest] | @tsv' artifacts.json)
+            [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+            gh api "$root/actions/artifacts/$id/zip" > "$name.zip"
+            echo "${digest#sha256:}  $name.zip" | sha256sum -c -
+            test "$(unzip -p "$name.zip" "$name.commit")" = "$pin"
+          done
+          gh release create "xsphere-v$VERSION" --repo "$REPO" --draft --target "$GITHUB_SHA" \
+            --title "xSphere $VERSION (verification pending)" \
+            --notes "Unpublished staging copies from run $RUN_ID. Verify both native runtimes before release. Remove these staging archives before publication." \
+            gvisor-linux-amd64.zip gvisor-linux-arm64.zip
+
