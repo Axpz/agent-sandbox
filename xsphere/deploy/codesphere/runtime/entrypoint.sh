@@ -1,8 +1,21 @@
 #!/bin/sh
 set -eu
 
-# Start Jupyter only. Backend sandbox.py starts daemon after assigning its ID.
-/root/.jupyter/start-up.sh &
+# Some workspace images omit Jupyter.
+if [ -x /root/.jupyter/start-up.sh ]; then
+    /root/.jupyter/start-up.sh &
+fi
+
+# envd builds differ in their optional flags. Probe once before supervision.
+envd=/usr/local/bin/envd
+help=$("$envd" -h 2>&1 || true)
+set -- -isnotfc
+for option in -no-cgroups -verbose; do
+    if printf '%s\n' "$help" | grep -Eq "^[[:space:]]*$option([[:space:]]|$)"; then
+        set -- "$@" "$option"
+    fi
+done
+unset help
 
 # gVisor's checkpoint saves the sentry and application memory but rebuilds the
 # netstack on restore, so envd's edge-triggered netpoller never re-learns that
@@ -11,7 +24,7 @@ set -eu
 # the wedged envd and this loop starts its replacement. Upstream e2b gets the
 # same behaviour from systemd's Restart=always.
 while :; do
-	/usr/local/bin/envd -isnotfc -no-cgroups -verbose || true
+	"$envd" "$@" || true
 	# Keep a permanently failing envd from spinning the CPU.
 	sleep 1
 done

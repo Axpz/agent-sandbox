@@ -1,9 +1,13 @@
-name: Stage xSphere runtime for native verification
+name: Stage xSphere release artifacts
 on:
   workflow_dispatch:
     inputs:
+      packages:
+        description: Attach API and chart packages to an existing draft
+        type: boolean
+        default: false
       run_id:
-        description: Successful xSphere runtime integration run
+        description: Successful runtime integration or xSphere checks run
         required: true
         type: string
       version:
@@ -15,7 +19,7 @@ permissions: {}
 
 jobs:
   stage:
-    if: github.ref == 'refs/heads/xsphere/main'
+    if: github.ref == 'refs/heads/xsphere/main' && !inputs.packages
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -57,3 +61,49 @@ jobs:
             --notes "Unpublished staging copies from run $RUN_ID. Verify both native runtimes before release. Remove these staging archives before publication." \
             gvisor-linux-amd64.zip gvisor-linux-arm64.zip
 
+  packages:
+    if: github.ref == 'refs/heads/xsphere/main' && inputs.packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Stage verified xSphere packages without publishing a tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+          VERSION: ${{ inputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          root="repos/$REPO"
+          run="$root/actions/runs/$RUN_ID"
+          tag="xsphere-v$VERSION"
+          gh api "$run" | jq -e --arg repo "$REPO" --arg sha "$GITHUB_SHA" '
+            .head_repository.full_name == $repo and .head_branch == "xsphere/main" and
+            .path == ".github/workflows/xsphere.yml" and .head_sha == $sha and
+            (.event == "push" or .event == "workflow_dispatch") and .conclusion == "success"
+          ' >/dev/null
+          gh api "$root/contents/xsphere/release.json?ref=$GITHUB_SHA" --jq .content |
+            base64 -d | jq -e --arg tag "$tag" '.tag == $tag' >/dev/null
+          draft=$(gh api "$root/releases" | jq -er --arg tag "$tag" '
+            [.[] | select(.tag_name == $tag and .draft)] | select(length == 1) | .[0].id')
+          gh api "$run/artifacts" > artifacts.json
+          for arch in amd64 arm64; do
+            name="xsphere-linux-$arch"
+            read -r id digest < <(jq -er --arg name "$name" '
+              [.artifacts[] | select(.name == $name and .expired == false)] |
+              select(length == 1) | .[0] | [.id, .digest] | @tsv' artifacts.json)
+            [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+            gh api "$root/actions/artifacts/$id/zip" > "$name.zip"
+            echo "${digest#sha256:}  $name.zip" | sha256sum -c -
+            if gh api "$root/releases/$draft" | jq -e --arg name "$name.zip" --arg digest "$digest" \
+              'any(.assets[]; .name == $name and .digest == $digest)' >/dev/null; then
+              continue
+            fi
+            gh api --method POST "https://uploads.github.com/$root/releases/$draft/assets?name=$name.zip" \
+              -H 'Content-Type: application/zip' --input "$name.zip" |
+              jq -e --arg digest "$digest" '.digest == $digest'
+          done

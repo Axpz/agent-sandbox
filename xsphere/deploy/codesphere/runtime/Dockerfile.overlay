@@ -9,11 +9,12 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Older ARM64 images install envd here; retain their binary and business scripts.
-RUN test -x /usr/bin/envd && ln -s /usr/bin/envd /usr/local/bin/envd
+RUN if [ ! -x /usr/local/bin/envd ]; then ln -s /usr/bin/envd /usr/local/bin/envd; fi && \
+    test -x /usr/local/bin/envd && command -v pkill && command -v curl
 COPY entrypoint.sh /usr/local/bin/codesphere-entrypoint
 COPY envd-recover.sh /usr/local/bin/envd-recover
 RUN chmod 0755 /usr/local/bin/codesphere-entrypoint /usr/local/bin/envd-recover && \
-    sh -n /usr/local/bin/codesphere-entrypoint /usr/local/bin/envd-recover
+    sh -n /usr/local/bin/codesphere-entrypoint && sh -n /usr/local/bin/envd-recover
 
 ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/usr/local/bin/codesphere-entrypoint"]
 CMD []

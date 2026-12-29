@@ -162,10 +162,32 @@ describe('private development chart', () => {
     expect(serialized).not.toContain('dev.gvisor.internal')
   })
 
+  test('memory restore requires a matching host, handler and pinned runtime', () => {
+    const opts = [
+      '--set',
+      'runtime.enabled=true,runtime.runtimeClassName=gvisor-x,api.checkpoint.nodeName=node-a,api.checkpoint.runtimeClassName=gvisor-x',
+      '--set-string',
+      'runtime.image=example.invalid/runtime@sha256:' + 'a'.repeat(64),
+    ]
+    expect(render(opts).exitCode).not.toBe(0)
+    const host = [...opts, '--set-string', 'nodeSelector.kubernetes\\.io/hostname=node-a']
+    expect(render(host).exitCode).toBe(0)
+    for (const mismatch of [
+      'runtime.image=example.invalid/runtime:latest',
+      'api.checkpoint.nodeName=node-b',
+      'api.checkpoint.runtimeClassName=gvisor-b',
+    ]) {
+      expect(render([...host, '--set-string', mismatch]).exitCode).not.toBe(0)
+    }
+  })
+
   test('separates workload permissions from management and reuses an upstream Router', () => {
     const objects = resources([
       '--set',
-      'workloadNamespace=sandbox,router.enabled=false,router.image=,runtime.enabled=true,runtime.image=runtime:test,api.checkpoint.timeoutSeconds=180,monitoring.dashboards.enabled=true,monitoring.dashboards.namespace=monitoring',
+      'workloadNamespace=sandbox,router.enabled=false,router.image=,runtime.enabled=true,runtime.runtimeClassName=gvisor-x,api.checkpoint.nodeName=node-a,api.checkpoint.runtimeClassName=gvisor-x,api.checkpoint.timeoutSeconds=180,monitoring.dashboards.enabled=true,monitoring.dashboards.namespace=monitoring',
+      '--set-string',
+      'nodeSelector.kubernetes\\.io/hostname=node-a,runtime.image=example.invalid/runtime@sha256:' +
+        'a'.repeat(64),
     ])
     const api = objects.find((o) => o.kind === 'Deployment' && o.metadata.name === 'sandbox-api')
     expect(api.metadata.namespace).toBe('isolated')
@@ -249,6 +271,32 @@ describe('private development chart', () => {
     expect(template.spec.podTemplate.spec.containers[0].securityContext.capabilities.add).toEqual([
       'SYS_ADMIN',
     ])
+  })
+
+  test('the supervisor uses only flags supported by the installed envd', async () => {
+    const file = resolve(chart, '../codesphere/runtime/entrypoint.sh')
+    const script = (await Bun.file(file).text())
+      .replaceAll('/root/.jupyter/start-up.sh', './no-jupyter')
+      .replace('/usr/local/bin/envd', './envd')
+      .replace('sleep 1', 'exit 0')
+    const dir = mkdtempSync(resolve(tmpdir(), 'xsphere-flags-'))
+    try {
+      writeFileSync(
+        resolve(dir, 'envd'),
+        '#!/bin/sh\nif [ "$1" = -h ]; then printf "%s\\n" "$HELP" >&2; exit 2; fi\necho "$*"\n',
+        { mode: 0o700 },
+      )
+      for (const options of ['', '-no-cgroups', '-verbose', '-no-cgroups -verbose']) {
+        const result = Bun.spawnSync(['/bin/sh', '-c', script], {
+          cwd: dir,
+          env: { ...process.env, HELP: ['-isnotfc', ...options.split(' ')].join('\n  ') },
+        })
+        expect(result.exitCode).toBe(0)
+        expect(result.stdout.toString().trim()).toBe(('-isnotfc ' + options).trim())
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   test('runtime hook restarts only restored envd and still invokes recovery when pkill fails', () => {

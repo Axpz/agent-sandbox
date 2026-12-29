@@ -1,10 +1,10 @@
 # xsphere
 
-日常维护分支为 **`xsphere/main`**。当前发布 **`xsphere-v0.3.0`**，Helm chart
-版本为 `1103.1.1`，`appVersion` 为 `0.3.0`。组件源码、各架构的运行时校验值和已部署镜像摘要见
+日常维护分支为 **`xsphere/main`**。当前发布 **`xsphere-v0.4.0`**，Helm chart
+版本为 `1229.0.0`，`appVersion` 为 `0.4.0`。组件源码、各架构的运行时校验值和已部署镜像摘要见
 [`release.json`](release.json)。
 
-基于官方 `release-20261229.0` 的双架构候选版本见[运行时验证说明](runtime/README.md#runtime-candidate-for-release-202612290)。当前发布版本和集群默认配置保持不变。
+本版固定使用基于官方 `release-20261229.0` 的双架构 gVisor。参见[运行时验证说明](runtime/README.md)。内存暂停与恢复需要单独启用。
 
 本分支的 Controller、CRD、Router 和上游 SDK 已对齐 Kubernetes SIGs 稳定版
 `v1.0.13`。从 `1103.1` 升级已有集群前，请先核对四个 CRD 的存储版本，
@@ -16,7 +16,7 @@
 | Edge、模板、热池与监控面板 | [deploy/chart/](deploy/chart/) |
 | K3s 命名空间、上游组件接入与部署示例 | [docs/k3s.md](docs/k3s.md) |
 | Controller、CRD、Router | 仓库根目录的上游实现与工具链 |
-| runsc 与恢复 shim | 外部 [Axpz/gvisor](https://github.com/Axpz/gvisor/tree/release-20261130.0-xsphere.1)，本仓库仅[引用版本](runtime/README.md) |
+| runsc 与恢复 shim | 外部 [Axpz/gvisor](https://github.com/Axpz/gvisor/tree/release-20261229.0-xsphere.1)，本仓库仅[引用版本](runtime/README.md) |
 
 ```text
 CodeSphere / SDK → sandbox-api → Kubernetes → Controller → Sandbox Pod + PVC

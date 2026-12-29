@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "version": "0.3.0",
-  "tag": "xsphere-v0.3.0",
+  "version": "0.4.0",
+  "tag": "xsphere-v0.4.0",
   "branch": "xsphere/main",
   "chart": {
     "path": "xsphere/deploy/chart",
-    "version": "1103.1.1",
-    "appVersion": "0.3.0"
+    "version": "1229.0.0",
+    "appVersion": "0.4.0"
   },
   "agentSandbox": {
     "upstreamVersion": "v1.0.13",
@@ -16,36 +16,44 @@
   },
   "gvisor": {
     "repository": "https://github.com/Axpz/gvisor",
-    "tag": "release-20261130.0-xsphere.1",
-    "commit": "e7f57303928b0af9a08a5fab42366f1b8f901fd5",
-    "upstreamTag": "release-20261130.0",
-    "upstreamCommit": "9ad4efe6c12ee65ef8a6103dc84beee7ade14cbe",
-    "shimRestorePatchSHA256": "9010577ba99c6bbc39da9441d67143010dfdbe2ed903498f70ca473baeca631d",
+    "tag": "release-20261229.0-xsphere.1",
+    "commit": "9b40cf0bb90533f515a154fc2f291f0695f5d97b",
+    "upstreamTag": "release-20261229.0",
+    "upstreamCommit": "9706abe38b17d640131a79884dd6324014042106",
+    "shimRestorePatchSHA256": "2fa2a91ca687c5acce8312433a1fc547e2d0916e656460c0bde04d4b5a55ad3a",
     "runtimeClassName": "gvisor-x",
     "filesSha256": {
       "linux/amd64": {
-        "runsc": "772b061deaca8ef787f898a74da258560ca1da8c32036a32df8ea5ebc9bfb9b2",
-        "containerd-shim-runsc-v1": "9cb6c390c31c4bd1d311bf78a91e6308d5176e81286165a83d8d207f18fec81a",
-        "gvisor-bin/checkpointgofer": "5b3330ceb99c04466220f5c0577d930468afb433fd8b7f7c5ab79b3599638fb0",
-        "gvisor-bin/gvisor-proc-umounter": "f8bcc91a9ea695c817cab5e401f93d02b791717385c95ac5d4d9b4d2ff42f7ab",
-        "gvisor-bin/gvisor-sentry-prewarmer": "8308bb041743dcd48fd5a60ee50f6cefb53721926d5b8a2b7befd1347e6d659b",
-        "gvisor-bin/gvisor_sentry": "6ac99c5f04d606be80a23249c6ae11c059aed831d73892ca44d132a4f2b7a54d",
-        "gvisor-bin/runsc-fd-parking": "c367c27ce0da4ce8529c9ba0b091eda0e159e966062137e963d451c37d25880a",
-        "gvisor-bin/runsc-metric-server": "b962aeb839d7ae9c7c267d377da9200ee47da67fcd2d20f888de114c4afe90ab",
-        "gvisor-bin/runsc-netgofer": "27d50efc62a2b1ef172594bb8f5da42f36486eb1b5197866ec1d0ea48b57820f"
+        "runsc": "a759bd0e13e7a2e86ea069b0106699b0efbe262099848541990807d81a71c7ac",
+        "containerd-shim-runsc-v1": "331501ef7318623314b67ac410b3a1b823f4be7ecedd5dde12121905c338ec90",
+        "gvisor-bin/checkpointgofer": "6c0cf9d34fab5f7e70146fb71d23955199b1091667f59c7f6dcc8b3d0e01c6e8",
+        "gvisor-bin/gvisor-proc-umounter": "62e0e37cdcebba6e991218e262fa08c0681ac71e4b479c45796769305c52f8aa",
+        "gvisor-bin/gvisor-sentry-prewarmer": "e93a0d2c15c1a9803d0b30ecc9445aca549a9fb4f01343f81031ccdee2cf9f18",
+        "gvisor-bin/gvisor_sentry": "d1873af109def1265375978ac214db743e5ed30246ca94d376d9d435e28c67aa",
+        "gvisor-bin/runsc-fd-parking": "731dec557c22cada6664ad617ad22c597627d1b69511aab52c4ee249552cb56a",
+        "gvisor-bin/runsc-metric-server": "69de75394922b2604a899fc1e84a20b659fe74c8baf4a0b36803f623db6885da",
+        "gvisor-bin/runsc-netgofer": "ffe789eb484c059e6bc0fc6f083f7de6d3ea52a29b032bacba62cf957a31c866"
       },
       "linux/arm64": {
-        "runsc": "ccb3a84b11d468d2f8554e4fbecd5bf789636e552145a488b921e5fc9ce4d302",
-        "containerd-shim-runsc-v1": "7c92ee902917a62f017c114b884c0885ee6c256544f5459e98c2a5a51d502ec2",
-        "gvisor-bin/checkpointgofer": "bcb7a62248e2b9426d3d6c5be8c2e44bdd44604093338a8081a1f96e31a3b560",
-        "gvisor-bin/gvisor-proc-umounter": "301332a940a50a73a562164a529279987112681566d6e3d476ac4d24dde3fdb3",
-        "gvisor-bin/gvisor-sentry-prewarmer": "3eea5caf0d92eebd2298a2f05f0c64a94e7c545c26c2873b8ea9e04efbae5ad2",
-        "gvisor-bin/gvisor_sentry": "bb070e5ed304697780a5cfc3d10a4d1a04a944f694af70d286523b52b8320f02",
-        "gvisor-bin/runsc-fd-parking": "fd29ac2a131d6ea740b2c5df72ba199405665fcbedee419dbbf1369530b3d39a",
-        "gvisor-bin/runsc-metric-server": "5fdd00b226e0352424399dde7c5a9e855e34f508ae23522fad6097ac9edbad92",
-        "gvisor-bin/runsc-netgofer": "677d7a286ecb666dfdb3a6194b2330d98aa910f9fafc677027010ce286a5120d"
+        "runsc": "efe360d8c145fb5de01759781068aa74d06b9c2db398f8a7cd201594c3df2fb4",
+        "containerd-shim-runsc-v1": "2a10fe50f24a0ec192d9ebee11c3cef8e41694b73513ac78485656284a82219b",
+        "gvisor-bin/checkpointgofer": "d8a5dc6c922672a960164b0c3892a4ebad08e214189a8bdc5cda93dd21259f1f",
+        "gvisor-bin/gvisor-proc-umounter": "c58adb3e05f2d8116a28b4588a17bdb07975b00bdc5a617d14ce08037ab5da36",
+        "gvisor-bin/gvisor-sentry-prewarmer": "a6ce2cb44c06071543c1236ee13dbab56905ae2db29c4ebb3ea04bdc14e4335e",
+        "gvisor-bin/gvisor_sentry": "6ea5769e7810a4b06d915dbca9691168562a49fd998606987bf82df01bc48749",
+        "gvisor-bin/runsc-fd-parking": "ffdcac4bc1ccee8254e06e3c45bb807b2052d766837f5c52a21049f9795d3f5b",
+        "gvisor-bin/runsc-metric-server": "1661f6214227312584107f750e345039428f68c07ec182512eaa25e962cc0bba",
+        "gvisor-bin/runsc-netgofer": "a7cff963ea7961fdd27c6fec602437048289d8cba72f34973ec26409fa52ef1a"
       }
-    }
+    },
+    "arm64PacPatchSHA256": "734c7a9fe539aa5672b6fbb8a2afced656dc8b0fff06854b66d2e72715d3e77a",
+    "restoreAnnotation": "dev.gvisor.internal.restore.host-image-path",
+    "platform": "systrap",
+    "archiveSha256": {
+      "linux/amd64": "d026496b082ae428fdbbcb8bc62bca4854734f42ccc77c9ddecd2e076050c055",
+      "linux/arm64": "0d378acc54504d7e1befdeedc9f82f9cc45f1b7389c43806a420f2f81f741ba5"
+    },
+    "buildRun": "https://github.com/Axpz/agent-sandbox/actions/runs/52497861514"
   },
   "sandboxApi": {
     "sourcePath": "xsphere/sandbox-api",
