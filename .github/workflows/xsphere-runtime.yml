@@ -1,0 +1,29 @@
+name: xSphere runtime integration
+on:
+  push:
+    branches: [xsphere/main]
+    paths:
+      - 'xsphere/runtime/candidate.json'
+      - '.github/workflows/xsphere-runtime.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pin:
+    runs-on: ubuntu-24.04
+    outputs:
+      commit: ${{ steps.pin.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: pin
+        run: |
+          jq -er '.commit | select(test("^[0-9a-f]{40}$")) | "commit=\(.)"' xsphere/runtime/candidate.json >> "$GITHUB_OUTPUT"
+  verify:
+    needs: pin
+    uses: Axpz/gvisor/.github/workflows/xsphere-runtime.yml@4d162af33b11c4f75a0808ff1aa4323e77cc152c
+    with:
+      runtime_commit: ${{ needs.pin.outputs.commit }}
