@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/Axpz/gvisor",
+  "status": "source-only",
+  "commit": "5fa03e91c0c81eae3a3d60240a5ed4141b19b731",
+  "upstreamTag": "release-20261229.0",
+  "upstreamCommit": "9706abe38b17d640131a79884dd6324014042106",
+  "shimRestorePatchSHA256": "2fa2a91ca687c5acce8312433a1fc547e2d0916e656460c0bde04d4b5a55ad3a",
+  "arm64PacPatchSHA256": "734c7a9fe539aa5672b6fbb8a2afced656dc8b0fff06854b66d2e72715d3e77a",
+  "restoreAnnotation": "dev.gvisor.internal.restore.host-image-path",
+  "runtimeClassName": "gvisor-x-candidate",
+  "platform": "systrap",
+  "upstreamArchiveSha512": {
+    "linux/amd64": "c19e6bb8ea8620e19247f09d3132063739a71b20116aa942b401eb5b8a534c29dadb71b0218b6e0df3235a3b92e6e0486978a411404ecf0f24e16d8c8b5c9c9d",
+    "linux/arm64": "2185e086a6b6476d9aee09d43ba923436556d672069fef221a2e93accc0ea72d83652bb86d2a0bb7448d34743405e9681429481c08e7748408c2389cf8d38127"
+  }
+}

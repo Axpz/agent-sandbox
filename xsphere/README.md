@@ -4,6 +4,8 @@
 版本为 `1103.1.1`，`appVersion` 为 `0.3.0`。组件源码、各架构的运行时校验值和已部署镜像摘要见
 [`release.json`](release.json)。
 
+基于官方 `release-20261229.0` 的双架构候选版本见[运行时验证说明](runtime/README.md#runtime-candidate-for-release-202612290)。当前发布版本和集群默认配置保持不变。
+
 本分支的 Controller、CRD、Router 和上游 SDK 已对齐 Kubernetes SIGs 稳定版
 `v1.0.13`。从 `1103.1` 升级已有集群前，请先核对四个 CRD 的存储版本，
 再按 [K3s 升级顺序](docs/k3s.md#upgrading-from-v05x) 更新组件。
