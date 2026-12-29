@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/Axpz/gvisor",
   "status": "source-only",
-  "commit": "5fa03e91c0c81eae3a3d60240a5ed4141b19b731",
+  "commit": "9b40cf0bb90533f515a154fc2f291f0695f5d97b",
   "upstreamTag": "release-20261229.0",
   "upstreamCommit": "9706abe38b17d640131a79884dd6324014042106",
   "shimRestorePatchSHA256": "2fa2a91ca687c5acce8312433a1fc547e2d0916e656460c0bde04d4b5a55ad3a",

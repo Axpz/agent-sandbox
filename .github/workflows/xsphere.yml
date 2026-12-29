@@ -1,0 +1,52 @@
+name: xSphere checks
+on:
+  push:
+    branches: [xsphere/main]
+    paths:
+      - 'xsphere/**'
+      - '.github/workflows/xsphere.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Bun
+        run: |
+          npm install --global bun@1.3.5
+          bun --version
+          helm version
+      - name: Check application and chart
+        run: |
+          make -C xsphere install
+          make -C xsphere check
+      - name: Package API and chart for this architecture
+        run: |
+          mkdir -p dist
+          image="sandbox-api:${GITHUB_SHA}"
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$image" xsphere/sandbox-api
+          test "$(docker image inspect "$image" --format '{{.Architecture}}')" = "${{ matrix.arch }}"
+          docker save "$image" | zstd -q -o "dist/sandbox-api-linux-${{ matrix.arch }}.tar.zst"
+          helm package xsphere/deploy/chart -d dist
+          cd dist
+          sha256sum *.tar.zst *.tgz > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: xsphere-linux-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
